@@ -416,6 +416,30 @@ async def auto_flip_launched_products(db):
     return flipped
 
 
+async def migrate_minimum_reviews_count(db):
+    """Ensure every product has reviews_count >= 1000 so product cards never look empty.
+    Idempotent — only bumps products below the threshold."""
+    import random
+    updated = 0
+    async for p in db.products.find(
+        {"$or": [
+            {"reviews_count": {"$exists": False}},
+            {"reviews_count": None},
+            {"reviews_count": {"$lt": 1000}},
+        ]},
+        {"_id": 0, "slug": 1, "reviews_count": 1}
+    ):
+        new_count = random.randint(1020, 4875)
+        await db.products.update_one(
+            {"slug": p["slug"]},
+            {"$set": {"reviews_count": new_count}}
+        )
+        updated += 1
+    if updated:
+        logging.info(f"[migration] bumped reviews_count >= 1000 for {updated} products")
+    return updated
+
+
 async def run_all_migrations(db):
     """Run all migrations on startup. Safe to run repeatedly."""
     try:
@@ -424,6 +448,7 @@ async def run_all_migrations(db):
         await migrate_banner_carousel(db)
         await migrate_product_inventory(db)
         await migrate_concern_category_niche(db)
+        await migrate_minimum_reviews_count(db)
         await auto_flip_launched_products(db)
         logging.info("[migration] All migrations completed successfully")
     except Exception as e:

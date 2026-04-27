@@ -20,18 +20,40 @@ function UrgencyTimer() {
 }
 
 /**
- * Build a product-aware reviews list. Falls back to generic review templates
- * that use the product name + key ingredient so the testimonial reads naturally
- * for ANY product (anti-aging serum, lipstick, sunscreen, etc.).
+ * Build a product-aware reviews list. Generates testimonials using the product's
+ * name, key ingredients, and benefits so every newly added product gets
+ * contextual, natural-sounding reviews out of the box.
  */
 function buildReviews(product) {
   const name = product?.short_name || product?.name || 'this product';
-  const firstIng = (product?.key_ingredients || '').split(/[+,]/)[0].trim() || 'the active formula';
+  const ingList = (product?.key_ingredients || '').split(/[+,]/).map(s => s.trim()).filter(Boolean);
+  const firstIng = ingList[0] || 'the active formula';
+  const secondIng = ingList[1] || firstIng;
+  const benefits = (product?.benefits || []).filter(Boolean);
+  const firstBenefit = benefits[0] || 'visible results';
+  const secondBenefit = benefits[1] || firstBenefit;
+
   return [
-    { name: 'Ritika M.', loc: 'Mumbai',    r: 5, t: `Genuinely impressed with ${name}. Skin feels noticeably better within two weeks of daily use.`, v: true, days: '14 days ago' },
-    { name: 'Sneha K.',  loc: 'Bangalore', r: 5, t: `${firstIng} actually delivers — was skeptical, but the results speak for themselves.`,            v: true, days: '7 days ago'  },
-    { name: 'Deepa S.',  loc: 'Delhi',     r: 4, t: `Lightweight, non-greasy and easy to layer with the rest of my routine. Friends noticed the change!`, v: true, days: '21 days ago' },
-    { name: 'Ananya R.', loc: 'Chennai',   r: 5, t: `${name} is now a staple. Great value, clean formula, and Indian-skin-friendly.`,                  v: true, days: '3 days ago'  },
+    {
+      name: 'Ritika M.', loc: 'Mumbai', r: 5,
+      t: `Genuinely impressed with ${name}. Within 2 weeks of daily use I could see ${String(firstBenefit).toLowerCase()} — skin just looks and feels better.`,
+      v: true, days: '14 days ago'
+    },
+    {
+      name: 'Sneha K.', loc: 'Bangalore', r: 5,
+      t: `The ${firstIng} in this formula actually delivers. I was skeptical, but by week 3 I noticed ${String(secondBenefit).toLowerCase()} and I'm not going back.`,
+      v: true, days: '7 days ago'
+    },
+    {
+      name: 'Deepa S.', loc: 'Delhi', r: 4,
+      t: `Lightweight, non-greasy, layers beautifully with the rest of my routine. The combination of ${firstIng} and ${secondIng} feels thoughtful — friends noticed the change!`,
+      v: true, days: '21 days ago'
+    },
+    {
+      name: 'Ananya R.', loc: 'Chennai', r: 5,
+      t: `${name} is now a staple. Great value, clean formula, and Indian-skin-friendly. Love that it targets ${String(firstBenefit).toLowerCase()} without irritating.`,
+      v: true, days: '3 days ago'
+    },
   ];
 }
 
@@ -225,7 +247,6 @@ function ProductDetailPage() {
               <div className="flex items-end gap-2.5">
                 <span className="text-4xl font-black text-gray-900 tracking-tight">₹{product.prepaid_price}</span>
                 <span className="text-lg text-gray-400 line-through mb-1">₹{product.mrp}</span>
-                <span className="bg-rose-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full mb-1.5">{product.discount_percent}% OFF</span>
               </div>
               <p className="text-xs text-green-700 font-semibold mt-1">You save ₹{savings} on this product</p>
               <p className="text-xs text-gray-500 mt-1">Free Shipping | COD ₹{product.cod_price} | Inclusive of all taxes</p>

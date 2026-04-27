@@ -175,13 +175,6 @@ function Homepage() {
                     </div>
                   </div>
 
-                  {/* "5 in 1" floating badge — top-right */}
-                  <div className="absolute top-4 right-4 z-10 hidden sm:flex flex-col items-center justify-center w-16 h-16 rounded-full bg-white shadow-xl ring-2 ring-amber-300/60 rotate-[8deg]">
-                    <span className="text-[9px] font-black text-emerald-700 tracking-[0.2em] uppercase leading-none">In</span>
-                    <span className="text-2xl font-black text-emerald-900 leading-none -mt-0.5">{(kit.product_slugs || []).length || 5}</span>
-                    <span className="text-[8px] font-black text-emerald-700 tracking-[0.2em] uppercase mt-0.5">step kit</span>
-                  </div>
-
                   {/* Product image OR rich placeholder — image fills the panel edge-to-edge */}
                   {kit.image ? (
                     <img src={kit.image} alt={kit.name} className="absolute inset-0 w-full h-full object-cover z-[2] group-hover/kit:scale-[1.04] transition-transform duration-700" />
@@ -209,21 +202,9 @@ function Homepage() {
 
                 {/* RIGHT — Content */}
                 <div className="relative lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center text-white">
-                  {/* Badge row */}
-                  <div className="flex items-center gap-2 mb-3 sm:mb-4">
-                    <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm ring-1 ring-emerald-300/30 px-2.5 py-1 rounded-full">
-                      <span className="w-1.5 h-1.5 bg-amber-300 rounded-full animate-pulse" />
-                      <span className="text-[9px] sm:text-[10px] font-black tracking-[0.3em] text-amber-200 uppercase">Signature Bundle</span>
-                    </span>
-                    <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-emerald-200/80 tracking-wide">
-                      <Check size={11} className="text-amber-300" /> Dermatologically tested
-                    </span>
-                  </div>
-
                   {/* Title */}
                   <h3 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-black leading-[1.1] mb-2 sm:mb-3 tracking-tight">
                     {kit.name}
-                    <span className="block text-amber-300 italic font-light text-base sm:text-lg lg:text-xl mt-1.5 tracking-normal">— a complete 4-week glow-up</span>
                   </h3>
 
                   <p className="text-xs sm:text-sm text-emerald-100/80 mb-4 sm:mb-5 leading-relaxed line-clamp-2 max-w-xl">{kit.description}</p>
@@ -236,10 +217,6 @@ function Homepage() {
                     <span className="text-[11px] sm:text-xs text-emerald-100/90 font-bold">4.9</span>
                     <span className="w-px h-3 bg-emerald-300/40" />
                     <span className="text-[11px] sm:text-xs text-emerald-100/70 font-medium">12,000+ reviews</span>
-                    <span className="hidden sm:inline w-px h-3 bg-emerald-300/40" />
-                    <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-amber-200 font-bold tracking-wide">
-                      <Sparkles size={10} /> 96% saw visible results
-                    </span>
                   </div>
 
                   {/* What's inside — pills */}
@@ -262,10 +239,9 @@ function Homepage() {
                         <span className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight bg-gradient-to-r from-white via-amber-100 to-amber-200 bg-clip-text text-transparent leading-none">₹{kit.combo_prepaid_price?.toLocaleString()}</span>
                         <span className="text-[10px] sm:text-[11px] text-emerald-200/70 font-medium">all-inclusive</span>
                       </div>
-                      {/* MRP + discount badge — placed neatly under the price */}
+                      {/* MRP under the price */}
                       <div className="flex items-center gap-2 mt-2">
                         <span className="text-xs sm:text-sm font-semibold text-emerald-300/60 line-through">₹{kit.mrp_total?.toLocaleString()}</span>
-                        <span className="text-[10px] font-black tracking-[0.16em] bg-amber-400 text-emerald-950 px-2 py-0.5 rounded-full">{kit.discount_percent}% OFF</span>
                       </div>
                     </div>
 

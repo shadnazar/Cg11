@@ -165,11 +165,6 @@ function ShopPage() {
                       SAVE ₹{(completeKit.mrp_total - completeKit.combo_prepaid_price)?.toLocaleString()}
                     </div>
                   </div>
-                  <div className="absolute top-5 right-5 sm:top-7 sm:right-7 z-10">
-                    <div className="bg-green-700 text-white text-[10px] sm:text-xs font-bold px-3 py-1.5 rounded-full shadow-lg tracking-wide">
-                      −{completeKit.discount_percent}% OFF
-                    </div>
-                  </div>
 
                   <div className="relative w-full aspect-[4/3] sm:aspect-[5/4] flex items-center justify-center">
                     {settings.bundle_hero_image ? (
@@ -494,17 +489,11 @@ function ShopPage() {
                               {combo.badge.toUpperCase()}
                             </span>
                           )}
-                          {combo.discount_percent > 0 && (
-                            <span className="bg-red-500 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-md ml-auto">−{combo.discount_percent}%</span>
-                          )}
                         </div>
                         <div className="absolute inset-x-0 bottom-0 p-2.5 flex justify-between items-end">
                           <span className="bg-white/95 backdrop-blur text-green-900 text-[10px] font-black px-2.5 py-1 rounded-full shadow-md flex items-center gap-1">
                             <Package size={10} /> {combo.product_slugs?.length} items
                           </span>
-                          {savings > 0 && (
-                            <span className="bg-amber-400 text-amber-950 text-[10px] font-black px-2.5 py-1 rounded-full shadow-md">SAVE ₹{savings.toLocaleString()}</span>
-                          )}
                         </div>
                       </div>
 
