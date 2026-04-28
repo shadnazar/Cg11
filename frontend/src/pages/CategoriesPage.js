@@ -3,6 +3,7 @@ import BackButton from '../components/BackButton';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Search } from 'lucide-react';
+import { prefetchHandlers } from '../utils/routePrefetch';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -29,6 +30,7 @@ function Circle({ to, image, label, accent, icon, testId }) {
     <Link
       to={to}
       data-testid={testId}
+      {...prefetchHandlers(to)}
       className="group flex flex-col items-center text-center focus:outline-none"
     >
       <div

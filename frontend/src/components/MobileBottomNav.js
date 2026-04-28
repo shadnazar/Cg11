@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, LayoutGrid, Sparkles, User, ShoppingCart } from 'lucide-react';
+import { prefetchHandlers } from '../utils/routePrefetch';
 
 /**
  * Mobile bottom navigation bar — Home / Categories / Routine / Account / Cart.
@@ -34,6 +35,7 @@ export default function MobileBottomNav({ cartCount = 0 }) {
             <Link
               key={id}
               to={route}
+              {...prefetchHandlers(route)}
               className="relative flex flex-col items-center justify-center py-2 gap-0.5"
               data-testid={`bottom-nav-${id}`}
             >

@@ -7,6 +7,7 @@ import { addToCart } from './Homepage';
 import AddToBagButton from '../components/AddToBagButton';
 import CircularCategoryStrip from '../components/CircularCategoryStrip';
 import { getProductBrand } from '../utils/brand';
+import { prefetchHandlers } from '../utils/routePrefetch';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -206,7 +207,7 @@ export function ProductCard({ product, compact = false }) {
       data-testid={`product-card-${product.slug}`}
     >
       {/* IMAGE — premium gallery card with gradient, dot pattern, floating chips, grounding shadow, hover halo */}
-      <Link to={`/product/${product.slug}`} className="block">
+      <Link to={`/product/${product.slug}`} {...prefetchHandlers(`/product/${product.slug}`)} className="block">
         <div className="relative aspect-square overflow-hidden bg-white rounded-t-2xl">
           {/* Very subtle dot pattern (barely visible on white) */}
           <div

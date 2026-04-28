@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X, Search, ShoppingCart, Stethoscope, Package } from 'lucide-react';
+import { prefetchHandlers } from '../utils/routePrefetch';
 
 const getCartCount = () => {
   try {
@@ -61,7 +62,7 @@ function Navigation() {
             <button onClick={() => setIsSearchOpen(true)} className="p-2" data-testid="search-button" aria-label="Search">
               <Search size={22} className="text-gray-900" />
             </button>
-            <Link to="/cart" className="p-2 relative" data-testid="cart-button" aria-label="Cart">
+            <Link to="/cart" className="p-2 relative" data-testid="cart-button" aria-label="Cart" {...prefetchHandlers('/cart')}>
               <ShoppingCart size={22} className="text-gray-900" />
               {cartCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-green-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center">{cartCount}</span>
@@ -81,6 +82,7 @@ function Navigation() {
               <Link
                 key={link.path}
                 to={link.path}
+                {...prefetchHandlers(link.path)}
                 className={`px-3.5 py-2 rounded-full text-sm font-semibold transition-colors flex items-center gap-1.5 ${
                   link.highlight ? 'bg-purple-50 text-purple-700 hover:bg-purple-100'
                     : location.pathname === link.path ? 'bg-green-50 text-green-700'
@@ -98,7 +100,7 @@ function Navigation() {
             <button onClick={() => setIsSearchOpen(true)} className="p-2.5 rounded-full hover:bg-gray-50" data-testid="search-button-desktop" aria-label="Search">
               <Search size={20} className="text-gray-900" />
             </button>
-            <Link to="/cart" className="p-2.5 relative rounded-full hover:bg-gray-50" data-testid="cart-button-desktop" aria-label="Cart">
+            <Link to="/cart" className="p-2.5 relative rounded-full hover:bg-gray-50" data-testid="cart-button-desktop" aria-label="Cart" {...prefetchHandlers('/cart')}>
               <ShoppingCart size={20} className="text-gray-900" />
               {cartCount > 0 && (
                 <span className="absolute top-0 right-0 w-5 h-5 bg-green-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center">{cartCount}</span>
@@ -128,6 +130,7 @@ function Navigation() {
                 {navLinks.map(link => (
                   <li key={link.path}>
                     <Link to={link.path} onClick={() => setIsMenuOpen(false)}
+                      {...prefetchHandlers(link.path)}
                       className={`block py-3.5 px-4 rounded-xl text-base font-medium transition-all flex items-center gap-2 ${
                         link.highlight ? 'bg-purple-50 text-purple-600 border border-purple-200'
                           : location.pathname === link.path ? 'bg-green-50 text-green-600'
