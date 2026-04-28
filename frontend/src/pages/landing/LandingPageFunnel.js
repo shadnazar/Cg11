@@ -6,21 +6,15 @@
 import React, { Suspense, lazy } from 'react';
 import { Routes, Route, useParams } from 'react-router-dom';
 import { LandingPageProvider } from './LandingPageContext';
+import DelayedLoader from '../../components/DelayedLoader';
 
 // Lazy load funnel pages
 const LandingHero = lazy(() => import('./LandingHero'));
 const LandingProductPage = lazy(() => import('./LandingProductPage'));
 const LandingOrderSuccess = lazy(() => import('./LandingOrderSuccess'));
 
-// Loading spinner
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-white">
-    <div className="text-center">
-      <div className="w-12 h-12 border-4 border-green-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-      <p className="text-gray-500 text-sm">Loading...</p>
-    </div>
-  </div>
-);
+// Loading spinner (delayed — skips flash for fast chunk loads)
+const PageLoader = () => <DelayedLoader delay={280} />;
 
 function LandingPageFunnel() {
   const { slug } = useParams();

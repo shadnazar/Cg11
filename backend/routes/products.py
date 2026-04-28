@@ -917,19 +917,73 @@ async def upload_image(
     file: UploadFile = File(...),
     x_admin_token: str = Header(None, alias="X-Admin-Token")
 ):
-    """Upload an image and return a data-URL that can be used anywhere (product images, hero banner, etc.).
-    Stores as base64 data URL — no filesystem dependency, persists in MongoDB through product/settings docs."""
+    """Upload an image. Automatically compresses + resizes (max 1600px, JPEG/WebP quality 80)
+    to keep product pages fast. Saves to /app/backend/uploads/products/ and returns a public URL
+    served via `/api/uploads/products/<file>`.
+    """
     verify_auth(x_admin_token=x_admin_token)
-    import base64
-    contents = await file.read()
-    if len(contents) > 5 * 1024 * 1024:  # 5 MB cap
-        raise HTTPException(status_code=400, detail="Image too large (max 5 MB)")
+    import io
+    import uuid
+    from pathlib import Path
+    from PIL import Image
+
+    raw = await file.read()
+    if len(raw) > 15 * 1024 * 1024:  # 15 MB raw cap — we'll compress heavily
+        raise HTTPException(status_code=400, detail="Image too large (max 15 MB)")
     mime = file.content_type or "image/jpeg"
     if not mime.startswith("image/"):
         raise HTTPException(status_code=400, detail="File is not an image")
-    encoded = base64.b64encode(contents).decode("utf-8")
-    data_url = f"data:{mime};base64,{encoded}"
-    return {"success": True, "url": data_url, "size": len(contents), "mime": mime}
+
+    try:
+        img = Image.open(io.BytesIO(raw))
+        # Respect EXIF rotation so phone photos land upright
+        try:
+            from PIL import ImageOps
+            img = ImageOps.exif_transpose(img)
+        except Exception:
+            pass
+
+        # Preserve transparency for PNGs; otherwise convert to RGB for JPEG output
+        has_alpha = img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info)
+        is_png_like = mime in ("image/png", "image/webp") and has_alpha
+
+        # Resize if wider/taller than 1600px on the long edge
+        MAX_DIM = 1600
+        if max(img.size) > MAX_DIM:
+            img.thumbnail((MAX_DIM, MAX_DIM), Image.LANCZOS)
+
+        buf = io.BytesIO()
+        if is_png_like:
+            img.save(buf, format="WEBP", quality=82, method=6)
+            out_ext = "webp"
+            out_mime = "image/webp"
+        else:
+            if img.mode != "RGB":
+                img = img.convert("RGB")
+            img.save(buf, format="JPEG", quality=82, optimize=True, progressive=True)
+            out_ext = "jpg"
+            out_mime = "image/jpeg"
+        compressed = buf.getvalue()
+    except Exception as e:
+        logging.error(f"Image compression failed: {e}")
+        raise HTTPException(status_code=400, detail="Could not process image")
+
+    # Save to filesystem (served via StaticFiles at /api/uploads)
+    uploads_dir = Path(__file__).parent.parent / "uploads" / "products"
+    uploads_dir.mkdir(parents=True, exist_ok=True)
+    filename = f"{uuid.uuid4().hex}.{out_ext}"
+    (uploads_dir / filename).write_bytes(compressed)
+
+    public_url = f"/api/uploads/products/{filename}"
+    return {
+        "success": True,
+        "url": public_url,
+        "original_size": len(raw),
+        "size": len(compressed),
+        "mime": out_mime,
+        "width": img.size[0],
+        "height": img.size[1],
+    }
 
 
 # ==================== SEED DATA ====================

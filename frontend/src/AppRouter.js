@@ -7,6 +7,7 @@ import PublicLayout from './layouts/PublicLayout';
 
 // Eagerly loaded pages (critical for first paint)
 import Homepage from './pages/Homepage';
+import DelayedLoader from './components/DelayedLoader';
 
 // Lazy loaded public pages
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'));
@@ -73,15 +74,8 @@ const LandingPageFunnel = lazy(() => import('./pages/landing/LandingPageFunnel')
 // Legacy Landing Page (for backward compatibility with /lp/ URLs)
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 
-// Loading spinner for lazy loaded pages
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-gray-50">
-    <div className="text-center">
-      <div className="w-12 h-12 border-4 border-green-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-      <p className="text-gray-500 text-sm">Loading...</p>
-    </div>
-  </div>
-);
+// Loading spinner for lazy loaded pages (delayed — only appears for slow chunk loads)
+const PageLoader = () => <DelayedLoader delay={280} />;
 
 // Admin layout wrapper (no tracking, minimal overhead)
 const AdminLayout = ({ children }) => (
