@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { ShoppingCart, Trash2, Minus, Plus, ChevronRight, Shield, Truck, Tag, ArrowLeft, Sparkles, Zap, Award, Check, Clock, Star, Lock, Package } from 'lucide-react';
+import { ShoppingCart, Trash2, Minus, Plus, ChevronRight, Shield, Truck, Tag, ArrowLeft, Sparkles, Zap, Award, Check, Clock, Star, Lock, Package, BadgeCheck } from 'lucide-react';
 import { getCart, saveCart } from './Homepage';
 import { useTracking } from '../providers/TrackingProvider';
+import { pickRandomReviews } from '../utils/reviewBuilder';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
