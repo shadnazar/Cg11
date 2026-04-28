@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import BackButton from '../components/BackButton';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
-import { Star, ShoppingCart, Sparkles, ChevronRight, Package, Check, Clock, ArrowRight, Truck, Shield, Filter, Heart, BadgeCheck, Eye, Flame, Award } from 'lucide-react'; // eslint-disable-line no-unused-vars
+import { Star, ShoppingCart, Sparkles, ChevronRight, Package, Check, Clock, ArrowRight, Truck, Shield, Filter, Heart, Share2, BadgeCheck, Eye, Flame, Award } from 'lucide-react'; // eslint-disable-line no-unused-vars
 import { addToCart, addComboToCart } from './Homepage';
 import AddToBagButton from '../components/AddToBagButton';
+import { shareProduct } from '../utils/shareProduct';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -15,7 +16,17 @@ const FILTERS = [
   { id: 'tbl',         label: 'Coming Soon' },
 ];
 
+const NICHE_META = {
+  'anti-aging': { label: 'Anti-Aging', kitId: 'complete-anti-aging-kit' },
+  'skincare':   { label: 'Skincare',   kitId: null },
+  'cosmetics':  { label: 'Cosmetics',  kitId: null },
+};
+
 function ShopPage() {
+  const [searchParams] = useSearchParams();
+  const nicheParam = searchParams.get('niche'); // null | 'anti-aging' | 'skincare' | 'cosmetics'
+  const nicheMeta = nicheParam ? NICHE_META[nicheParam] : null;
+
   const [products, setProducts] = useState([]);
   const [combos, setCombos] = useState([]);
   const [settings, setSettings] = useState({});
@@ -25,8 +36,11 @@ function ShopPage() {
   useEffect(() => {
     (async () => {
       try {
+        const productsUrl = nicheParam
+          ? `${API}/api/products?niche=${encodeURIComponent(nicheParam)}`
+          : `${API}/api/products`;
         const [prodRes, comboRes, settRes] = await Promise.all([
-          axios.get(`${API}/api/products`),
+          axios.get(productsUrl),
           axios.get(`${API}/api/combos`),
           axios.get(`${API}/api/site-settings`),
         ]);
@@ -36,10 +50,10 @@ function ShopPage() {
       } catch (err) { console.error(err); }
       setLoading(false);
     })();
-  }, []);
+  }, [nicheParam]);
 
-  const completeKit = combos.find(c => c.combo_id === 'complete-anti-aging-kit');
-  const otherCombos = combos.filter(c => c.combo_id !== 'complete-anti-aging-kit');
+  const completeKit = combos.find(c => c.combo_id === (nicheMeta?.kitId || 'complete-anti-aging-kit'));
+  const otherCombos = combos.filter(c => c.combo_id !== (nicheMeta?.kitId || 'complete-anti-aging-kit'));
 
   const visibleProducts = useMemo(() => {
     if (filter === 'all') return products;
@@ -110,7 +124,11 @@ function ShopPage() {
                 <Sparkles size={12} /> Curated Collection
               </span>
               <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-black text-gray-900 leading-[1.05] tracking-tight">
-                Shop the entire <span className="italic text-green-700">Celesta Glow</span> range
+                {nicheMeta ? (
+                  <>Shop all <span className="italic text-green-700">{nicheMeta.label}</span></>
+                ) : (
+                  <>Shop the entire <span className="italic text-green-700">Celesta Glow</span> range</>
+                )}
               </h1>
               <p className="text-sm sm:text-base text-gray-500 mt-3 max-w-2xl leading-relaxed">
                 Clinically-formulated for Indian skin · Free shipping · Cash on Delivery · 30-day return on every order.
@@ -127,8 +145,8 @@ function ShopPage() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
 
-        {/* COMPLETE KIT — brand-aligned premium card */}
-        {completeKit && (
+        {/* COMPLETE KIT — only for anti-aging niche (or no niche filter) */}
+        {completeKit && (!nicheParam || nicheParam === 'anti-aging') && (
           <section className="relative mb-10 sm:mb-14" data-testid="shop-complete-kit-section">
             <div className="text-center mb-6">
               <div className="inline-flex items-center gap-2 mb-3">
@@ -306,7 +324,24 @@ function ShopPage() {
                     </div>
                   )}
 
-                  {/* WISHLIST + DISCOUNT CHIP removed — single badge only per user request */}
+                  {/* SHARE (top-right floating) — copy/share product link */}
+                  <button
+                    type="button"
+                    aria-label="Share product"
+                    onClick={async (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const res = await shareProduct({ slug: product.slug, name: product.short_name || product.name });
+                      if (res && res.copied) {
+                        e.currentTarget.classList.add('ring-2', 'ring-green-300');
+                        setTimeout(() => e.currentTarget?.classList.remove('ring-2', 'ring-green-300'), 900);
+                      }
+                    }}
+                    className="absolute top-9 right-3 z-20 w-8 h-8 rounded-full bg-white/95 backdrop-blur-sm ring-1 ring-stone-200/80 flex items-center justify-center text-stone-500 hover:text-green-600 hover:ring-green-200 hover:bg-white hover:scale-110 transition-all shadow-sm"
+                    data-testid={`shop-share-top-${product.slug}`}
+                  >
+                    <Share2 size={14} />
+                  </button>
 
                   {/* IMAGE — premium showcase with gradient, dot pattern, floating chips, grounding shadow, hover halo */}
                   <Link to={`/product/${product.slug}`} className="block">
@@ -367,13 +402,19 @@ function ShopPage() {
 
                     {/* TITLE */}
                     <Link to={`/product/${product.slug}`}>
-                      <h3 className="font-bold text-gray-900 text-[15px] leading-snug mb-1 group-hover:text-green-700 line-clamp-2 transition-colors min-h-[40px]">
+                      <h3 className="font-bold text-gray-900 text-[15px] leading-snug mb-0.5 group-hover:text-green-700 line-clamp-2 transition-colors min-h-[20px]">
                         {product.short_name}
                       </h3>
                     </Link>
-                    <p className="text-[11px] text-gray-500 line-clamp-1 mb-3">
-                      {product.key_ingredients || 'Clinically formulated'}
-                    </p>
+                    {product.niche === 'cosmetics' ? (
+                      <p className="text-[11px] text-gray-500 line-clamp-1 mb-2">
+                        {product.size || product.tagline || ''}
+                      </p>
+                    ) : (
+                      <p className="text-[11px] text-gray-500 line-clamp-1 mb-2">
+                        {product.key_ingredients || 'Clinically formulated'}
+                      </p>
+                    )}
 
                     {/* PRICE BLOCK */}
                     <div className="flex items-baseline gap-2 mb-2">

@@ -136,7 +136,7 @@ export default function SkincareHome() {
                 {bs.title_prefix} <span className="italic" style={{ color: accent }}>{bs.title_highlight}</span>
               </h2>
             </div>
-            <Link to="/shop" className="text-[11px] sm:text-xs font-bold hover:underline flex items-center gap-1" style={{ color: accent }}>
+            <Link to="/shop?niche=skincare" className="text-[11px] sm:text-xs font-bold hover:underline flex items-center gap-1" style={{ color: accent }}>
               View all <ArrowRight size={12} />
             </Link>
           </div>

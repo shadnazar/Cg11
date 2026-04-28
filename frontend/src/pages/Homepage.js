@@ -304,7 +304,7 @@ function Homepage() {
               {bs.title_prefix || 'Anti-Aging'} <span className="italic" style={{ color: accent }}>{bs.title_highlight || 'Bestsellers'}</span>
             </h2>
           </div>
-          <Link to="/shop" className="text-[11px] sm:text-xs font-bold flex items-center gap-1 hover:underline" style={{ color: accent }}>
+          <Link to="/shop?niche=anti-aging" className="text-[11px] sm:text-xs font-bold flex items-center gap-1 hover:underline" style={{ color: accent }}>
             View all <ArrowRight size={12} />
           </Link>
         </div>

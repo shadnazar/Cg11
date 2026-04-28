@@ -5,7 +5,7 @@
  * URL: /{slug}
  */
 import React, { useEffect, useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 import { Check, Star, ChevronRight, ChevronDown, ChevronUp, Clock, Users, ShieldCheck, Truck, Flame, MapPin, AlertCircle, Sparkles } from 'lucide-react';
 import DermatologistSection from '../../components/DermatologistSection';
 import { useTracking } from '../../providers/TrackingProvider';
@@ -199,15 +199,9 @@ function LandingHero() {
   }
 
   if (error || !pageData) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center p-4">
-        <div className="text-center">
-          <AlertCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <h1 className="text-xl font-bold text-gray-900 mb-2">Page Not Found</h1>
-          <p className="text-gray-500 mb-6">This page doesn't exist or has been removed.</p>
-        </div>
-      </div>
-    );
+    // Unknown slug / invalid landing page URL — silently redirect home instead of
+    // flashing a "Page Not Found" screen to users who arrived here via navigation.
+    return <Navigate to="/" replace />;
   }
 
   return (

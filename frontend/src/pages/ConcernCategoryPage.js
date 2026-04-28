@@ -2,12 +2,13 @@ import React, { useEffect, useState, useMemo } from 'react';
 import BackButton from '../components/BackButton';
 import { Link, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { Star, ArrowRight, BadgeCheck, Heart, ChevronLeft, Sparkles, Award, Clock, Check } from 'lucide-react';
+import { Star, ArrowRight, BadgeCheck, Heart, Share2, ChevronLeft, Sparkles, Award, Clock, Check } from 'lucide-react';
 import { addToCart } from './Homepage';
 import AddToBagButton from '../components/AddToBagButton';
 import CircularCategoryStrip from '../components/CircularCategoryStrip';
 import { getProductBrand } from '../utils/brand';
 import { prefetchHandlers } from '../utils/routePrefetch';
+import { shareProduct } from '../utils/shareProduct';
 
 const API = process.env.REACT_APP_BACKEND_URL;
 
@@ -240,14 +241,26 @@ export function ProductCard({ product, compact = false }) {
             )}
           </div>
 
-          {/* Wishlist — floating top-right */}
+          {/* Share — floating top-right (replaces previous wishlist heart; bottom wishlist remains) */}
           <button
-            aria-label="Add to wishlist"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm ring-1 ring-stone-200/80 flex items-center justify-center text-stone-400 hover:text-rose-500 hover:ring-rose-200 hover:bg-white hover:scale-110 transition-all shadow-sm"
-            data-testid={`wishlist-top-${product.slug}`}
+            type="button"
+            aria-label="Share product"
+            onClick={async (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const res = await shareProduct({ slug: product.slug, name: product.short_name || product.name });
+              if (res && res.copied) {
+                try {
+                  // Tiny toast-free visual cue — flash the button briefly
+                  e.currentTarget.classList.add('ring-2', 'ring-green-300');
+                  setTimeout(() => e.currentTarget?.classList.remove('ring-2', 'ring-green-300'), 900);
+                } catch {}
+              }
+            }}
+            className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm ring-1 ring-stone-200/80 flex items-center justify-center text-stone-500 hover:text-green-600 hover:ring-green-200 hover:bg-white hover:scale-110 transition-all shadow-sm"
+            data-testid={`share-top-${product.slug}`}
           >
-            <Heart size={14} />
+            <Share2 size={14} />
           </button>
 
           {/* TBL pill — short, centered */}
@@ -295,17 +308,25 @@ export function ProductCard({ product, compact = false }) {
         {/* BRAND EYEBROW (per-niche, with product.brand override) */}
         <p className="text-[9px] sm:text-[10px] font-black tracking-[0.22em] uppercase text-green-700 mb-0.5 mt-2 leading-none h-3">{getProductBrand(product)}</p>
 
-        {/* TITLE — exactly 2 lines */}
+        {/* TITLE — up to 2 lines, height shrinks to fit single-line titles so the
+            gap to ingredients stays tight (grid still aligns rows to the tallest). */}
         <Link to={`/product/${product.slug}`}>
-          <h3 className="font-semibold text-stone-900 text-[13px] sm:text-[14px] leading-snug mb-1 group-hover:text-green-700 line-clamp-2 transition-colors h-[34px] sm:h-[40px]" data-testid={`product-name-${product.slug}`}>
+          <h3 className="font-semibold text-stone-900 text-[13px] sm:text-[14px] leading-snug mb-0.5 group-hover:text-green-700 line-clamp-2 transition-colors min-h-[17px] sm:min-h-[20px]" data-testid={`product-name-${product.slug}`}>
             {product.short_name}
           </h3>
         </Link>
 
-        {/* INGREDIENTS / SIZE — exactly 1 line, fixed height */}
-        <p className="text-[10px] sm:text-[11px] text-stone-500 line-clamp-1 mb-2 h-[14px] sm:h-[16px]">
-          {product.key_ingredients || product.size || 'Clinically formulated'}
-        </p>
+        {/* INGREDIENTS / SIZE — hidden for cosmetics (ingredients aren't the hero);
+            shown for skincare + anti-aging where actives matter. */}
+        {product.niche === 'cosmetics' ? (
+          <p className="text-[10px] sm:text-[11px] text-stone-500 line-clamp-1 mb-1 h-[14px] sm:h-[16px]">
+            {product.size || product.tagline || ''}
+          </p>
+        ) : (
+          <p className="text-[10px] sm:text-[11px] text-stone-500 line-clamp-1 mb-1 h-[14px] sm:h-[16px]">
+            {product.key_ingredients || product.size || 'Clinically formulated'}
+          </p>
+        )}
 
         {/* PRICE ROW — fixed height so cards with no discount still align */}
         <div className="flex items-baseline flex-nowrap gap-x-1.5 sm:gap-x-2 mb-2 h-[22px] sm:h-[26px]">
